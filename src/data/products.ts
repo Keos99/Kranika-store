@@ -27,6 +27,7 @@ interface Seed {
   short: string;
   bestseller?: boolean;
   badge?: string;
+  image?: string;
   inStock?: boolean;
   rating?: number;
   reviews?: number;
@@ -412,28 +413,38 @@ function buildProduct(s: Seed): Product {
     inStock: s.inStock ?? true,
     bestseller: s.bestseller,
     badge: s.badge,
+    image: s.image,
   };
 }
 
-export const products: Product[] = seed.map(buildProduct);
+/**
+ * Базовый (встроенный) каталог. На первом запуске копируется в JSON-хранилище
+ * (см. src/lib/store.ts), после чего источником правды становится хранилище —
+ * это позволяет добавлять и редактировать товары из админки.
+ */
+export const seedProducts: Product[] = seed.map(buildProduct);
 
-// ───────────────────────── Выборки ─────────────────────────
+// Экспортируем фабрику и тип «семени» — их использует серверное хранилище/админка.
+export { buildProduct };
+export type { Seed };
 
-export const getProductBySlug = (slug: string): Product | undefined =>
-  products.find((p) => p.slug === slug);
+// ─────────────── Выборки (работают над переданным списком) ───────────────
 
-export const getBestsellers = (limit = 8): Product[] =>
-  products.filter((p) => p.bestseller).slice(0, limit);
+export const findBySlug = (list: Product[], slug: string): Product | undefined =>
+  list.find((p) => p.slug === slug);
 
-export const getProductsByCategory = (category: string): Product[] =>
-  products.filter((p) => p.category === category);
+export const bestsellersFrom = (list: Product[], limit = 8): Product[] =>
+  list.filter((p) => p.bestseller).slice(0, limit);
+
+export const byCategory = (list: Product[], category: string): Product[] =>
+  list.filter((p) => p.category === category);
 
 /** Похожие товары: та же подкатегория, затем та же категория. */
-export const getRelatedProducts = (product: Product, limit = 4): Product[] => {
-  const sameSub = products.filter(
+export const relatedFrom = (list: Product[], product: Product, limit = 4): Product[] => {
+  const sameSub = list.filter(
     (p) => p.id !== product.id && p.subcategory === product.subcategory,
   );
-  const sameCat = products.filter(
+  const sameCat = list.filter(
     (p) =>
       p.id !== product.id &&
       p.category === product.category &&
@@ -443,12 +454,12 @@ export const getRelatedProducts = (product: Product, limit = 4): Product[] => {
 };
 
 /** Уникальные значения для фильтров каталога. */
-export const filterOptions = {
-  brands: Array.from(new Set(products.map((p) => p.brand))).sort(),
-  materials: Array.from(new Set(products.map((p) => p.material))).sort(),
-  colors: Array.from(new Set(products.map((p) => p.color))).sort(),
+export const filterOptionsFrom = (list: Product[]) => ({
+  brands: Array.from(new Set(list.map((p) => p.brand))).sort(),
+  materials: Array.from(new Set(list.map((p) => p.material))).sort(),
+  colors: Array.from(new Set(list.map((p) => p.color))).sort(),
   priceRange: {
-    min: Math.min(...products.map((p) => p.price)),
-    max: Math.max(...products.map((p) => p.price)),
+    min: list.length ? Math.min(...list.map((p) => p.price)) : 0,
+    max: list.length ? Math.max(...list.map((p) => p.price)) : 0,
   },
-};
+});

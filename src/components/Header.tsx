@@ -7,6 +7,7 @@ import { Logo } from "./Logo";
 import { useCart } from "@/context/CartContext";
 import { useAuth } from "@/context/AuthContext";
 import { categories } from "@/data/categories";
+import type { StoreSettings } from "@/types";
 import {
   CartIcon,
   ChevronDown,
@@ -18,8 +19,9 @@ import {
   UserIcon,
 } from "./icons";
 
-export function Header() {
+export function Header({ settings }: { settings: StoreSettings }) {
   const { totalItems, hydrated } = useCart();
+  const telHref = `tel:${settings.phone.replace(/[^+\d]/g, "")}`;
   const { user } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -66,13 +68,13 @@ export function Header() {
       <div className="topbar">
         <div className="container">
           <div className="topbar-links">
-            <a href="tel:+74951234567">
+            <a href={telHref}>
               <PhoneIcon size={14} style={{ display: "inline", verticalAlign: "-2px", marginRight: 6 }} />
-              +7 (495) 123-45-67
+              {settings.phone}
             </a>
-            <a href="mailto:info@kranika.ru">
+            <a href={`mailto:${settings.email}`}>
               <MailIcon size={14} style={{ display: "inline", verticalAlign: "-2px", marginRight: 6 }} />
-              info@kranika.ru
+              {settings.email}
             </a>
           </div>
           <div className="topbar-links">

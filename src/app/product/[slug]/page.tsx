@@ -1,22 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getProductBySlug, getRelatedProducts, products } from "@/data/products";
+import { findBySlug, relatedFrom } from "@/data/products";
+import { getProducts } from "@/lib/store";
 import { categoryBySlug } from "@/data/categories";
 import { ProductDetail } from "./ProductDetail";
 import { ProductCard } from "@/components/ProductCard";
 import { Reveal } from "@/components/Reveal";
 
+export const dynamic = "force-dynamic";
+
 interface Params {
   params: { slug: string };
 }
 
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
-}
-
 export function generateMetadata({ params }: Params): Metadata {
-  const product = getProductBySlug(params.slug);
+  const product = findBySlug(getProducts(), params.slug);
   if (!product) return { title: "Товар не найден" };
   return {
     title: product.name,
@@ -31,11 +30,12 @@ export function generateMetadata({ params }: Params): Metadata {
 }
 
 export default function ProductPage({ params }: Params) {
-  const product = getProductBySlug(params.slug);
+  const products = getProducts();
+  const product = findBySlug(products, params.slug);
   if (!product) notFound();
 
   const category = categoryBySlug(product.category);
-  const related = getRelatedProducts(product, 4);
+  const related = relatedFrom(products, product, 4);
 
   const jsonLd = {
     "@context": "https://schema.org",

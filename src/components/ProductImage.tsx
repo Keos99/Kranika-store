@@ -35,6 +35,20 @@ export function ProductImage({
   variant?: number;
   instanceId?: string;
 }) {
+  // Если у товара задано изображение (загруженный файл или внешняя ссылка) —
+  // показываем его. Иначе строим фирменную SVG-композицию.
+  if (product.image) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={product.image}
+        alt={product.name}
+        loading="lazy"
+        style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+      />
+    );
+  }
+
   const p = palette(product.color);
   const icon = categoryBySlug(product.category)?.icon ?? "component";
   const uid = `${instanceId ?? product.id}-${variant}`;
