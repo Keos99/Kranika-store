@@ -60,6 +60,32 @@ export interface Product {
   bestseller?: boolean;
   /** Метка-бейдж: «Новинка», «-15%» и т.п. */
   badge?: string;
+  /**
+   * URL изображения товара. Если задан — используется вместо
+   * сгенерированной SVG-картинки. Может быть локальной загрузкой
+   * (/uploads/...) или внешней ссылкой (https://...).
+   */
+  image?: string;
+}
+
+/** Редактируемая из админки информация о магазине и справочные данные. */
+export interface StoreSettings {
+  brandName: string;
+  tagline: string;
+  phone: string;
+  email: string;
+  address: string;
+  hours: string;
+  telegram: string;
+  whatsapp: string;
+  aboutShort: string;
+  mapEmbedSrc: string;
+}
+
+/** Безопасное представление администратора (без секретов). */
+export interface AdminPublic {
+  username: string;
+  mustChangePassword: boolean;
 }
 
 export interface CartItem {

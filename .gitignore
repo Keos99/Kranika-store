@@ -29,3 +29,10 @@ yarn-error.log*
 next-env.d.ts
 /.idea/
 /.claude/
+
+# Хранилище данных админки (содержит хеш пароля и состояние) — не коммитим
+/data/
+
+# Загруженные из админки изображения товаров
+/public/uploads/*
+!/public/uploads/.gitkeep

@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { categories } from "@/data/categories";
-import { products } from "@/data/products";
+import { getProducts } from "@/lib/store";
 import { CategoryIcon, ArrowRight } from "@/components/icons";
 import { Reveal } from "@/components/Reveal";
 import { pluralize } from "@/lib/format";
 
 export function CategoryGrid() {
+  const products = getProducts();
   return (
     <section className="section section-soft" id="catalog">
       <div className="container">

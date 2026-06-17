@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { CatalogClient } from "./CatalogClient";
 import { categoryBySlug } from "@/data/categories";
+import { getProducts } from "@/lib/store";
+import { filterOptionsFrom } from "@/data/products";
+
+export const dynamic = "force-dynamic";
 
 interface SP {
   searchParams: { category?: string; sub?: string; q?: string };
@@ -25,10 +29,14 @@ export function generateMetadata({ searchParams }: SP): Metadata {
 
 export default function CatalogPage({ searchParams }: SP) {
   const { category, sub, q } = searchParams;
+  const products = getProducts();
+  const filterOptions = filterOptionsFrom(products);
   // key форсирует переинициализацию фильтров при переходе из меню/поиска
   return (
     <CatalogClient
       key={`${category ?? ""}-${sub ?? ""}-${q ?? ""}`}
+      products={products}
+      filterOptions={filterOptions}
       initialCategory={category}
       initialSub={sub}
       initialQuery={q}

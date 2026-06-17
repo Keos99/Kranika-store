@@ -4,9 +4,16 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ProductCard } from "@/components/ProductCard";
 import { CloseIcon, FilterIcon, SearchIcon } from "@/components/icons";
-import { products, filterOptions } from "@/data/products";
 import { categoryBySlug, subcategoryTitle } from "@/data/categories";
 import { formatNumber } from "@/lib/format";
+import type { Product } from "@/types";
+
+interface FilterOptions {
+  brands: string[];
+  materials: string[];
+  colors: string[];
+  priceRange: { min: number; max: number };
+}
 
 const PAGE_SIZE = 9;
 
@@ -23,10 +30,14 @@ const colorHex: Record<string, string> = {
 type Sort = "popular" | "price-asc" | "price-desc" | "rating" | "new";
 
 export function CatalogClient({
+  products,
+  filterOptions,
   initialCategory,
   initialSub,
   initialQuery,
 }: {
+  products: Product[];
+  filterOptions: FilterOptions;
   initialCategory?: string;
   initialSub?: string;
   initialQuery?: string;
@@ -100,7 +111,7 @@ export function CatalogClient({
         );
     }
     return sorted;
-  }, [cats, subs, brands, materials, colors, priceMin, priceMax, query, sort]);
+  }, [products, cats, subs, brands, materials, colors, priceMin, priceMax, query, sort]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = Math.min(page, totalPages);

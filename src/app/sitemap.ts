@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
-import { products } from "@/data/products";
+import { getProducts } from "@/lib/store";
 import { categories } from "@/data/categories";
 
 const base = process.env.NEXT_PUBLIC_SITE_URL ?? "https://kranika.ru";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
+  const products = getProducts();
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: `${base}/`, lastModified: now, changeFrequency: "daily", priority: 1 },

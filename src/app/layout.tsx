@@ -4,6 +4,12 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { ChromeGate } from "@/components/ChromeGate";
+import { getSettings } from "@/lib/store";
+
+// Сайт читает товары и настройки из хранилища на каждом запросе,
+// поэтому изменения из админки видны сразу.
+export const dynamic = "force-dynamic";
 
 const inter = Inter({
   subsets: ["latin", "cyrillic"],
@@ -62,17 +68,19 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const settings = getSettings();
+
   const orgJsonLd = {
     "@context": "https://schema.org",
     "@type": "Store",
-    name: "Краника",
+    name: settings.brandName,
     description: "Премиальный интернет-магазин сантехники",
     url: siteUrl,
-    telephone: "+7 (495) 123-45-67",
-    email: "info@kranika.ru",
+    telephone: settings.phone,
+    email: settings.email,
     address: {
       "@type": "PostalAddress",
-      streetAddress: "ул. Сантехническая, 12",
+      streetAddress: settings.address,
       addressLocality: "Москва",
       addressCountry: "RU",
     },
@@ -86,9 +94,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
         />
         <Providers>
-          <Header />
+          <ChromeGate>
+            <Header settings={settings} />
+          </ChromeGate>
           <main>{children}</main>
-          <Footer />
+          <ChromeGate>
+            <Footer settings={settings} />
+          </ChromeGate>
         </Providers>
       </body>
     </html>

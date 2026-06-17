@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
 import { categories } from "@/data/categories";
+import type { StoreSettings } from "@/types";
 import {
   ClockIcon,
   MailIcon,
@@ -10,8 +11,9 @@ import {
   WhatsappIcon,
 } from "./icons";
 
-export function Footer() {
+export function Footer({ settings }: { settings: StoreSettings }) {
   const year = new Date().getFullYear();
+  const telHref = `tel:${settings.phone.replace(/[^+\d]/g, "")}`;
 
   return (
     <footer className="footer">
@@ -19,16 +21,12 @@ export function Footer() {
         <div className="footer-grid">
           <div>
             <Logo uid="f" footer />
-            <p className="footer-about">
-              «Краника» — премиальная сантехника для вашего дома. Тщательно отобранные
-              коллекции смесителей, раковин, ванн и аксессуаров с гарантией качества
-              и доставкой по всей России.
-            </p>
+            <p className="footer-about">{settings.aboutShort}</p>
             <div className="socials">
-              <a href="https://t.me/kranika" aria-label="Telegram" target="_blank" rel="noopener noreferrer">
+              <a href={settings.telegram} aria-label="Telegram" target="_blank" rel="noopener noreferrer">
                 <TelegramIcon size={18} />
               </a>
-              <a href="https://wa.me/74951234567" aria-label="WhatsApp" target="_blank" rel="noopener noreferrer">
+              <a href={settings.whatsapp} aria-label="WhatsApp" target="_blank" rel="noopener noreferrer">
                 <WhatsappIcon size={18} />
               </a>
             </div>
@@ -59,27 +57,27 @@ export function Footer() {
             <ul className="footer-contacts">
               <li>
                 <PhoneIcon size={18} />
-                <a href="tel:+74951234567">+7 (495) 123-45-67</a>
+                <a href={telHref}>{settings.phone}</a>
               </li>
               <li>
                 <MailIcon size={18} />
-                <a href="mailto:info@kranika.ru">info@kranika.ru</a>
+                <a href={`mailto:${settings.email}`}>{settings.email}</a>
               </li>
               <li>
                 <MapPinIcon size={18} />
-                <span>Москва, ул. Сантехническая, 12, шоурум</span>
+                <span>{settings.address}</span>
               </li>
               <li>
                 <ClockIcon size={18} />
-                <span>Ежедневно с 9:00 до 21:00</span>
+                <span>{settings.hours}</span>
               </li>
             </ul>
           </div>
         </div>
 
         <div className="footer-bottom">
-          <span>© {year} «Краника». Все права защищены.</span>
-          <span>Премиальная сантехника · Доставка по России</span>
+          <span>© {year} «{settings.brandName}». Все права защищены.</span>
+          <span>{settings.tagline} · Доставка по России</span>
         </div>
       </div>
     </footer>

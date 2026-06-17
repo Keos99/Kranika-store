@@ -5,10 +5,13 @@ import { Advantages } from "@/components/home/Advantages";
 import { ProductCard } from "@/components/ProductCard";
 import { Reveal } from "@/components/Reveal";
 import { ArrowRight } from "@/components/icons";
-import { getBestsellers } from "@/data/products";
+import { bestsellersFrom } from "@/data/products";
+import { getProducts } from "@/lib/store";
+
+export const dynamic = "force-dynamic";
 
 export default function HomePage() {
-  const bestsellers = getBestsellers(8);
+  const bestsellers = bestsellersFrom(getProducts(), 8);
 
   return (
     <>

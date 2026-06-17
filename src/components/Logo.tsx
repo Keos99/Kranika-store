@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 /**
  * Металлическая капля — фирменный знак «Краника».
@@ -9,14 +10,17 @@ export function DropMark({
   uid = "k",
   className,
   size,
+  style,
 }: {
   uid?: string;
   className?: string;
   size?: number;
+  style?: CSSProperties;
 }) {
   return (
     <svg
       className={className}
+      style={style}
       width={size}
       height={size}
       viewBox="0 0 48 48"
